@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>易經塔羅牌</title>
+
+  <!-- CSV parser via CDN (no extra local .js file) -->
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+
+  <style>
+    :root{
+      --bg:#0b0f14; --panel:#111826; --text:#e7edf6; --muted:#9fb0c5;
+      --accent:#7cc4ff; --danger:#ff6b6b; --ok:#3ddc97;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 16px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans TC", Helvetica, Arial;
+      background: radial-gradient(1200px 600px at 20% -10%, rgba(124,196,255,.18), transparent 60%),
+                  radial-gradient(900px 500px at 90% 10%, rgba(61,220,151,.12), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+    }
+    .wrap{max-width:1100px; margin:0 auto; padding:24px 16px 60px;}
+    header{display:flex; gap:16px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; margin-bottom:16px;}
+    h1{margin:0; font-size:20px; letter-spacing:.2px;}
+    .sub{margin:6px 0 0; color:var(--muted); font-size:13px; line-height:1.35;}
+    .panel{
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .controls{padding:14px; display:grid; gap:12px;}
+    .row{display:flex; gap:12px; flex-wrap:wrap; align-items:center;}
+    .field{flex:1; min-width:220px;}
+    input[type="text"]{
+      width:100%; padding:12px 12px; border-radius:12px; border:1px solid rgba(255,255,255,.10);
+      background: rgba(15,23,34,.7); color:var(--text); outline:none;
+    }
+    input[type="text"]::placeholder{color:rgba(159,176,197,.65)}
+    .chips{display:flex; flex-wrap:wrap; gap:8px; align-items:center;}
+    .chip{
+      display:inline-flex; gap:8px; align-items:center;
+      padding:8px 10px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(15,23,34,.55);
+      color:var(--muted); font-size:13px; cursor:pointer; user-select:none;
+    }
+    .chip input{accent-color: var(--accent)}
+    .chip.on{border-color: rgba(124,196,255,.45); color:var(--text)}
+    .btn{
+      padding:10px 12px; border-radius:12px; border:1px solid rgba(255,255,255,.10);
+      background: rgba(15,23,34,.65); color:var(--text); cursor:pointer;
+    }
+    .btn:hover{border-color: rgba(124,196,255,.35)}
+    .btn.primary{background: rgba(124,196,255,.14); border-color: rgba(124,196,255,.35);}
+    .btn.danger{background: rgba(255,107,107,.12); border-color: rgba(255,107,107,.35);}
+
+    .status{
+      padding:10px 14px; border-top:1px solid rgba(255,255,255,.08);
+      color:var(--muted); font-size:12.5px; display:flex; gap:12px; flex-wrap:wrap; align-items:center;
+      justify-content:space-between;
+    }
+    .status .pill{
+      padding:6px 10px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(15,23,34,.5);
+      display:inline-flex; gap:8px; align-items:center;
+    }
+    .dot{width:8px; height:8px; border-radius:50%;}
+    .dot.ok{background:var(--ok)}
+    .dot.bad{background:var(--danger)}
+
+    .grid{
+      margin-top:14px;
+      display:grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap:12px;
+    }
+    .card{
+      padding:12px; display:flex; gap:12px; cursor:pointer;
+      background: rgba(17,24,38,.65);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius);
+      transition: transform .08s ease, border-color .08s ease;
+    }
+    .card:hover{transform: translateY(-2px); border-color: rgba(124,196,255,.28)}
+    .thumb{
+      width:64px; height:64px; border-radius:14px; overflow:hidden;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      flex:0 0 auto;
+      display:flex; align-items:center; justify-content:center;
+      color:rgba(159,176,197,.55); font-size:12px;
+    }
+    .thumb img{width:100%; height:100%; object-fit:cover; display:block}
+    .meta{min-width:0; display:flex; flex-direction:column; gap:6px;}
+    .meta .top{display:flex; gap:10px; align-items:baseline; flex-wrap:wrap;}
+    .num{color:rgba(124,196,255,.9); font-weight:650;}
+    .name{font-weight:650;}
+    .snip{color:rgba(231,237,246,.78); font-size:12.8px; line-height:1.35; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;}
+    .empty{
+      margin-top:14px;
+      padding:18px; text-align:center; color:var(--muted);
+      border:1px dashed rgba(255,255,255,.12);
+      border-radius: var(--radius);
+      background: rgba(15,23,34,.35);
+    }
+
+    /* modal */
+    .modal{
+      position:fixed; inset:0; background: rgba(0,0,0,.55);
+      display:none; align-items:center; justify-content:center; padding:18px;
+      z-index:999;
+    }
+    .modal.on{display:flex}
+    .modalBox{
+      width:min(980px, 100%);
+      max-height: 90vh;
+      overflow:auto;
+      border-radius: 20px;
+      background: rgba(17,24,38,.92);
+      border:1px solid rgba(255,255,255,.10);
+      box-shadow: var(--shadow);
+    }
+    .modalHead{
+      position:sticky; top:0;
+      background: rgba(17,24,38,.96);
+      border-bottom:1px solid rgba(255,255,255,.08);
+      padding:12px 14px;
+      display:flex; gap:10px; align-items:center; justify-content:space-between;
+    }
+    .modalTitle{display:flex; gap:10px; align-items:baseline; flex-wrap:wrap;}
+    .modalBody{padding:14px; display:grid; grid-template-columns: 260px 1fr; gap:14px;}
+    @media (max-width: 760px){ .modalBody{grid-template-columns: 1fr;} }
+    .bigImg{
+      width:100%; border-radius:16px; overflow:hidden;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+    }
+    .bigImg img{width:100%; height:auto; display:block}
+    .section{
+      padding:12px; border-radius:16px;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(15,23,34,.45);
+      margin-bottom:12px;
+    }
+    .label{color:rgba(124,196,255,.9); font-size:12px; letter-spacing:.3px; margin-bottom:6px;}
+    .text{white-space:pre-wrap; color:rgba(231,237,246,.9); line-height:1.5; font-size:14px;}
+    .hint{font-size:12px; color:rgba(159,176,197,.7); margin-top:10px}
+    code{background: rgba(255,255,255,.06); padding:2px 6px; border-radius:8px}
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>易經塔羅牌</h1>
+        <p class="sub">
+          本頁可直接上傳 <code>notes.csv</code>（欄位：<code>num,name_zh,lvl1,lvl2,lvl3</code>）來搜尋。
+          圖片請放在 <code>images/</code>（<code>1.jpg</code> 至 <code>64.jpg</code>）。
+        </p>
+      </div>
+      <div class="row">
+        <label class="btn primary" for="csvFile" style="display:inline-flex; align-items:center; gap:10px;">
+          上傳 CSV
+        </label>
+        <input id="csvFile" type="file" accept=".csv,text/csv" style="display:none;" />
+        <button class="btn" id="btnLoadCache">載入快取</button>
+        <button class="btn danger" id="btnClearCache">清除快取</button>
+      </div>
+    </header>
+
+    <div class="panel controls">
+      <div class="row">
+        <div class="field">
+          <input id="q" type="text" placeholder="搜尋（卦名／lvl1／lvl2／lvl3）..." autocomplete="off" />
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <label class="chip on" id="chip1"><input type="checkbox" checked id="inc1"> lvl1</label>
+          <label class="chip on" id="chip2"><input type="checkbox" checked id="inc2"> lvl2</label>
+          <label class="chip on" id="chip3"><input type="checkbox" checked id="inc3"> lvl3</label>
+        </div>
+      </div>
+
+      <div class="row" style="justify-content:space-between;">
+        <div class="chips">
+          <span class="chip" style="cursor:default;">
+            <span style="opacity:.85;">卦序</span>
+            <input id="minNum" type="text" inputmode="numeric" placeholder="最小" style="width:86px; padding:8px 10px; border-radius:10px; border:1px solid rgba(255,255,255,.10); background:rgba(15,23,34,.55); color:var(--text);" />
+            <span style="opacity:.6;">—</span>
+            <input id="maxNum" type="text" inputmode="numeric" placeholder="最大" style="width:86px; padding:8px 10px; border-radius:10px; border:1px solid rgba(255,255,255,.10); background:rgba(15,23,34,.55); color:var(--text);" />
+          </span>
+          <button class="btn" id="btnReset">重設篩選</button>
+        </div>
+        <div class="chips">
+          <span class="chip" style="cursor:default;"><span style="opacity:.85;">結果：</span> <span id="count">0</span></span>
+        </div>
+      </div>
+
+      <div class="hint">
+        預設會嘗試載入同一資料夾內的 <code>notes.csv</code>。如果找不到檔案，頁面會保持空白，請手動上傳。
+      </div>
+    </div>
+
+    <div class="panel status">
+      <div class="pill">
+        <span class="dot bad" id="dotConn"></span>
+        <span id="connText">未載入資料</span>
+      </div>
+      <div class="pill">
+        <span style="opacity:.85;">來源：</span> <span id="srcText" style="opacity:.85;">—</span>
+      </div>
+      <div class="pill">
+        <span style="opacity:.85;">更新時間：</span> <span id="timeText" style="opacity:.85;">—</span>
+      </div>
+    </div>
+
+    <div id="grid" class="grid"></div>
+    <div id="empty" class="empty" style="display:none;">沒有符合結果。可以改用其他關鍵字，或放寬卦序範圍。</div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" id="modal">
+    <div class="modalBox">
+      <div class="modalHead">
+        <div class="modalTitle">
+          <span class="num" id="mNum">#</span>
+          <span class="name" id="mZh">—</span>
+        </div>
+        <button class="btn" id="btnClose">關閉</button>
+      </div>
+      <div class="modalBody">
+        <div>
+          <div class="bigImg"><img id="mImg" alt="card image"></div>
+        </div>
+        <div>
+          <div class="section" id="sec1">
+            <div class="label">lvl1</div>
+            <div class="text" id="m1"></div>
+          </div>
+          <div class="section" id="sec2">
+            <div class="label">lvl2</div>
+            <div class="text" id="m2"></div>
+          </div>
+          <div class="section" id="sec3">
+            <div class="label">lvl3</div>
+            <div class="text" id="m3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const DEFAULT_CSV_URL = "notes.csv";          // 預設嘗試載入
+  const IMAGE_PATH = (num) => `images/${num}.jpg`;
+
+  const CACHE_KEY = "yijing_cards_cache_lvl123_v2";
+  const CACHE_TIME_KEY = "yijing_cards_cache_time_lvl123_v2";
+
+  let ALL = [];
+  let FILTERED = [];
+
+  const $ = (id) => document.getElementById(id);
+
+  function setConn(ok, text){
+    $("dotConn").className = "dot " + (ok ? "ok" : "bad");
+    $("connText").textContent = text;
+  }
+  function setSource(s){ $("srcText").textContent = s || "—"; }
+  function setLastUpdate(ts){
+    $("timeText").textContent = ts ? new Date(ts).toLocaleString() : "—";
+  }
+
+  function writeCache(cards){
+    localStorage.setItem(CACHE_KEY, JSON.stringify(cards));
+    localStorage.setItem(CACHE_TIME_KEY, String(Date.now()));
+  }
+  function readCache(){
+    const raw = localStorage.getItem(CACHE_KEY);
+    if(!raw) return null;
+    try{ return JSON.parse(raw); }catch(e){ return null; }
+  }
+  function cacheTime(){
+    const t = localStorage.getItem(CACHE_TIME_KEY);
+    return t ? Number(t) : null;
+  }
+  function clearCache(){
+    localStorage.removeItem(CACHE_KEY);
+    localStorage.removeItem(CACHE_TIME_KEY);
+  }
+
+  function escapeHTML(s){
+    return (s ?? "").toString()
+      .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;").replaceAll("'","&#039;");
+  }
+
+  function parseIntOrNull(v){
+    const s = (v ?? "").toString().trim();
+    if(!s) return null;
+    const n = Number(s);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function normalizeRow(r){
+    const num = Number((r.num ?? "").toString().trim());
+    return {
+      num,
+      name_zh: (r.name_zh ?? "").toString().trim(),
+      lvl1: (r.lvl1 ?? "").toString().trim(),
+      lvl2: (r.lvl2 ?? "").toString().trim(),
+      lvl3: (r.lvl3 ?? "").toString().trim(),
+      image: IMAGE_PATH(num)
+    };
+  }
+
+  function rowSearchText(card, opts){
+    const parts = [];
+    parts.push(String(card.num));
+    parts.push(card.name_zh);
+    if(opts.lvl1) parts.push(card.lvl1);
+    if(opts.lvl2) parts.push(card.lvl2);
+    if(opts.lvl3) parts.push(card.lvl3);
+    return parts.join(" ").toLowerCase();
+  }
+
+  function safeSnippet(card){
+    const t = (card.lvl1 || card.lvl2 || card.lvl3 || "").trim();
+    return t.length > 180 ? t.slice(0,180) + "…" : t;
+  }
+
+  function syncChips(){
+    [["inc1","chip1"],["inc2","chip2"],["inc3","chip3"]].forEach(([chk,chip])=>{
+      $(chip).classList.toggle("on", $(chk).checked);
+    });
+  }
+
+  function applyFilters(){
+    const q = $("q").value.trim().toLowerCase();
+    const minN = parseIntOrNull($("minNum").value);
+    const maxN = parseIntOrNull($("maxNum").value);
+
+    const opts = { lvl1: $("inc1").checked, lvl2: $("inc2").checked, lvl3: $("inc3").checked };
+
+    FILTERED = ALL.filter(card => {
+      if(minN !== null && card.num < minN) return false;
+      if(maxN !== null && card.num > maxN) return false;
+      if(!q) return true;
+      return rowSearchText(card, opts).includes(q);
+    });
+
+    renderGrid(FILTERED);
+  }
+
+  function renderGrid(cards){
+    $("count").textContent = String(cards.length);
+    const grid = $("grid");
+    grid.innerHTML = "";
+    $("empty").style.display = cards.length ? "none" : "block";
+
+    for(const c of cards){
+      const el = document.createElement("div");
+      el.className = "card";
+      el.addEventListener("click", () => openModal(c));
+
+      const thumb = document.createElement("div");
+      thumb.className = "thumb";
+      const img = document.createElement("img");
+      img.alt = `card ${c.num}`;
+      img.loading = "lazy";
+      img.src = c.image;
+      img.onerror = () => { thumb.textContent = "無圖片"; };
+      thumb.appendChild(img);
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      meta.innerHTML = `
+        <div class="top">
+          <span class="num">#${c.num}</span>
+          <span class="name">${escapeHTML(c.name_zh || "—")}</span>
+        </div>
+        <div class="snip">${escapeHTML(safeSnippet(c))}</div>
+      `;
+
+      el.appendChild(thumb);
+      el.appendChild(meta);
+      grid.appendChild(el);
+    }
+  }
+
+  function openModal(c){
+    $("mNum").textContent = `#${c.num}`;
+    $("mZh").textContent = c.name_zh || "—";
+    $("mImg").src = c.image;
+
+    $("m1").textContent = c.lvl1 || "—";
+    $("m2").textContent = c.lvl2 || "—";
+    $("m3").textContent = c.lvl3 || "—";
+
+    $("sec1").style.display = c.lvl1 ? "block" : "none";
+    $("sec2").style.display = c.lvl2 ? "block" : "none";
+    $("sec3").style.display = c.lvl3 ? "block" : "none";
+
+    $("modal").classList.add("on");
+  }
+  function closeModal(){ $("modal").classList.remove("on"); }
+
+  function headersOK(fields){
+    const need = ["num","name_zh","lvl1","lvl2","lvl3"];
+    return need.every(h => (fields || []).includes(h));
+  }
+
+  async function loadFromCSVText(text, sourceLabel){
+    const parsed = Papa.parse(text, { header:true, skipEmptyLines:true });
+    if(parsed.errors?.length) console.warn("CSV parse warnings:", parsed.errors);
+
+    if(!headersOK(parsed.meta?.fields)){
+      setConn(false, "CSV 欄位不符合（需要：num,name_zh,lvl1,lvl2,lvl3）");
+      setSource(sourceLabel || "—");
+      setLastUpdate(null);
+      ALL = [];
+      renderGrid([]);
+      return false;
+    }
+
+    const cards = (parsed.data || [])
+      .map(normalizeRow)
+      .filter(c => Number.isFinite(c.num) && c.num >= 1 && c.num <= 64)
+      .sort((a,b)=>a.num-b.num);
+
+    if(!cards.length){
+      setConn(false, "找不到有效資料（num 必須為 1–64）");
+      setSource(sourceLabel || "—");
+      setLastUpdate(null);
+      ALL = [];
+      renderGrid([]);
+      return false;
+    }
+
+    ALL = cards;
+    writeCache(cards);
+    setConn(true, "已載入");
+    setSource(sourceLabel || "—");
+    setLastUpdate(Date.now());
+    applyFilters();
+    return true;
+  }
+
+  async function loadFromCSVFile(file){
+    if(!file) return;
+    setConn(false, "載入中…");
+    const text = await file.text();
+    await loadFromCSVText(text, "CSV 上傳");
+  }
+
+  async function tryLoadDefaultCSV(){
+    setConn(false, "嘗試載入 notes.csv…");
+    setSource("notes.csv");
+    setLastUpdate(null);
+
+    try{
+      const res = await fetch(DEFAULT_CSV_URL, { cache: "no-store" });
+      if(!res.ok){
+        // 404 / other => do nothing
+        setConn(false, "找不到 notes.csv（可改用手動上傳）");
+        setSource("—");
+        setLastUpdate(null);
+        ALL = [];
+        renderGrid([]);
+        return;
+      }
+      const text = await res.text();
+      const ok = await loadFromCSVText(text, "notes.csv");
+      if(!ok){
+        // already handled
+      }
+    }catch(e){
+      // likely file:// fetch blocked; do nothing
+      setConn(false, "無法自動載入 notes.csv（可改用手動上傳）");
+      setSource("—");
+      setLastUpdate(null);
+      ALL = [];
+      renderGrid([]);
+    }
+  }
+
+  // wiring
+  $("csvFile").addEventListener("change", (e) => loadFromCSVFile(e.target.files?.[0]));
+
+  $("q").addEventListener("input", applyFilters);
+  $("minNum").addEventListener("input", applyFilters);
+  $("maxNum").addEventListener("input", applyFilters);
+
+  ["inc1","inc2","inc3"].forEach(id => {
+    $(id).addEventListener("change", () => { syncChips(); applyFilters(); });
+  });
+
+  $("btnReset").addEventListener("click", () => {
+    $("q").value = "";
+    $("minNum").value = "";
+    $("maxNum").value = "";
+    $("inc1").checked = true;
+    $("inc2").checked = true;
+    $("inc3").checked = true;
+    syncChips();
+    applyFilters();
+  });
+
+  $("btnLoadCache").addEventListener("click", () => {
+    const cached = readCache();
+    if(cached?.length){
+      ALL = cached;
+      setSource("快取");
+      setConn(true, "已載入（快取）");
+      setLastUpdate(cacheTime());
+      applyFilters();
+    }else{
+      setConn(false, "沒有快取");
+      setSource("—");
+      setLastUpdate(null);
+      ALL = [];
+      renderGrid([]);
+    }
+  });
+
+  $("btnClearCache").addEventListener("click", () => {
+    clearCache();
+    setConn(false, "已清除快取");
+    setSource("—");
+    setLastUpdate(null);
+  });
+
+  $("btnClose").addEventListener("click", closeModal);
+  $("modal").addEventListener("click", (e) => { if(e.target === $("modal")) closeModal(); });
+  document.addEventListener("keydown", (e) => { if(e.key === "Escape") closeModal(); });
+
+  // init
+  syncChips();
+  tryLoadDefaultCSV();
+</script>
+</body>
+</html>
