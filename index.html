@@ -1,0 +1,1741 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>易經塔羅牌</title>
+
+  <style>
+    :root{
+      --bg:#0b0f14; --panel:#111826; --panel2:#0f1722; --text:#e7edf6; --muted:#9fb0c5;
+      --line:#223047; --accent:#7cc4ff; --danger:#ff6b6b; --ok:#3ddc97;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 16px;
+      --gap: 12px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans TC", Helvetica, Arial;
+      background:
+        radial-gradient(1200px 600px at 20% -10%, rgba(124,196,255,.18), transparent 60%),
+        radial-gradient(900px 500px at 90% 10%, rgba(61,220,151,.12), transparent 60%),
+        var(--bg);
+      color:var(--text);
+    }
+    a{color:var(--accent); text-decoration:none}
+    .wrap{max-width:1100px; margin:0 auto; padding:24px 16px 60px;}
+    header{
+      display:flex; gap:16px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap;
+      margin-bottom:16px;
+    }
+    h1{margin:0; font-size:20px; letter-spacing:.2px;}
+    .sub{margin:6px 0 0; color:var(--muted); font-size:13px; line-height:1.35;}
+    code{background: rgba(255,255,255,.06); padding:2px 6px; border-radius:8px}
+
+    .panel{
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .controls{padding:14px; display:grid; gap:12px;}
+    .row{display:flex; gap:12px; flex-wrap:wrap; align-items:center;}
+    .field{flex:1; min-width:220px;}
+    input[type="text"]{
+      width:100%; padding:12px 12px;
+      border-radius:12px; border:1px solid rgba(255,255,255,.10);
+      background: rgba(15,23,34,.7); color:var(--text);
+      outline:none;
+    }
+    input[type="text"]::placeholder{color:rgba(159,176,197,.65)}
+    .btn{
+      padding:10px 12px; border-radius:12px; border:1px solid rgba(255,255,255,.10);
+      background: rgba(15,23,34,.65); color:var(--text); cursor:pointer;
+      user-select:none;
+    }
+    .btn:hover{border-color: rgba(124,196,255,.35)}
+    .btn.primary{
+      background: rgba(124,196,255,.14);
+      border-color: rgba(124,196,255,.35);
+    }
+    .btn.danger{
+      background: rgba(255,107,107,.12);
+      border-color: rgba(255,107,107,.35);
+    }
+    .btn:disabled{
+      opacity:.45; cursor:not-allowed;
+    }
+
+    .tabs{
+      display:flex; gap:10px; flex-wrap:wrap;
+      margin: 10px 0 14px;
+    }
+    .tab{
+      padding:10px 12px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(15,23,34,.55);
+      color:var(--muted);
+      cursor:pointer;
+    }
+    .tab.on{
+      border-color: rgba(124,196,255,.45);
+      background: rgba(124,196,255,.12);
+      color:var(--text);
+    }
+
+    .chip{
+      display:inline-flex; gap:8px; align-items:center;
+      padding:8px 10px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(15,23,34,.55);
+      color:var(--muted); font-size:13px; cursor:pointer; user-select:none;
+    }
+    .chip input{accent-color: var(--accent)}
+    .chip.on{border-color: rgba(124,196,255,.45); color:var(--text)}
+
+    .status{
+      padding:10px 14px; border-top:1px solid rgba(255,255,255,.08);
+      color:var(--muted); font-size:12.5px; display:flex; gap:12px; flex-wrap:wrap; align-items:center;
+      justify-content:space-between;
+    }
+    .status .pill{
+      padding:6px 10px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(15,23,34,.5);
+      display:inline-flex; gap:8px; align-items:center;
+    }
+    .dot{width:8px; height:8px; border-radius:50%;}
+    .dot.ok{background:var(--ok)}
+    .dot.bad{background:var(--danger)}
+    .muted{color:var(--muted)}
+
+    .grid{
+      margin-top:14px;
+      display:grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap:12px;
+    }
+    .card{
+      padding:12px; display:flex; gap:12px; cursor:pointer;
+      background: rgba(17,24,38,.65);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius);
+      transition: transform .08s ease, border-color .08s ease;
+    }
+    .card:hover{transform: translateY(-2px); border-color: rgba(124,196,255,.28)}
+    .thumb{
+      width:64px; height:64px; border-radius:14px; overflow:hidden;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      flex:0 0 auto;
+      display:flex; align-items:center; justify-content:center;
+      color:rgba(159,176,197,.55); font-size:12px;
+    }
+    .thumb img{width:100%; height:100%; object-fit:cover; display:block}
+    .meta{min-width:0; display:flex; flex-direction:column; gap:6px;}
+    .meta .top{display:flex; gap:10px; align-items:baseline; flex-wrap:wrap;}
+    .num{color:rgba(124,196,255,.9); font-weight:650;}
+    .name{font-weight:650;}
+    .snip{
+      color:rgba(231,237,246,.78);
+      font-size:12.8px; line-height:1.35;
+      display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;
+    }
+    .empty{
+      margin-top:14px;
+      padding:18px; text-align:center; color:var(--muted);
+      border:1px dashed rgba(255,255,255,.12);
+      border-radius: var(--radius);
+      background: rgba(15,23,34,.35);
+    }
+
+    /* 抽牌選擇（圖像按鈕） */
+    .pickPanel{
+      padding:14px;
+      display:grid;
+      gap:12px;
+    }
+    .countSelector{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:stretch;
+    }
+    .countOption{
+      flex: 1 1 160px;
+      min-width: 160px;
+      padding:12px;
+      border-radius: 16px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(15,23,34,.45);
+      cursor:pointer;
+      display:flex; gap:12px; align-items:center; justify-content:flex-start;
+      transition: border-color .12s ease, transform .12s ease, background .12s ease;
+    }
+    .countOption:hover{transform: translateY(-1px); border-color: rgba(124,196,255,.28)}
+    .countOption.on{
+      border-color: rgba(124,196,255,.45);
+      background: rgba(124,196,255,.10);
+    }
+    .miniFan{
+      width:60px; height:42px; position:relative; flex:0 0 auto;
+    }
+    .miniCard{
+      position:absolute;
+      width:28px; height:42px;
+      border-radius: 8px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.03);
+      background-size: cover;
+      background-position:center;
+      box-shadow: 0 8px 18px rgba(0,0,0,.25);
+    }
+    .countText{display:flex; flex-direction:column; gap:4px;}
+    .countText .t{font-weight:650}
+    .countText .d{font-size:12.5px; color:rgba(159,176,197,.85)}
+
+    .drawResults{
+      padding:14px;
+      display:none;
+      border-top:1px solid rgba(255,255,255,.08);
+    }
+    .drawResults.on{display:block}
+    .resultRow{
+      display:flex; gap:12px; flex-wrap:wrap; margin-top:10px;
+    }
+    .resultCard{
+      flex: 1 1 220px;
+      min-width: 220px;
+      border-radius: 16px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(15,23,34,.45);
+      padding:12px;
+      display:flex; gap:12px; cursor:pointer;
+    }
+    .resultCard:hover{border-color: rgba(124,196,255,.28)}
+    .resultImg{
+      width:72px; height:108px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.12);
+      overflow:hidden;
+      background: rgba(255,255,255,.03);
+      flex:0 0 auto;
+    }
+    .resultImg img{width:100%; height:100%; object-fit:cover; display:block}
+    .resultMeta{min-width:0; display:flex; flex-direction:column; gap:6px;}
+    .badgeOrder{
+      display:inline-flex; align-items:center; justify-content:center;
+      width:28px; height:28px;
+      border-radius:999px;
+      border:1px solid rgba(124,196,255,.45);
+      background: rgba(124,196,255,.12);
+      color:var(--text);
+      font-weight:700;
+      margin-right:8px;
+      flex: 0 0 auto;
+    }
+
+    /* 詳細 Modal */
+    .modal{
+      position:fixed; inset:0; background: rgba(0,0,0,.55);
+      display:none; align-items:center; justify-content:center; padding:18px;
+      z-index:9999;
+    }
+    .modal.on{display:flex}
+    .modalBox{
+      width:min(980px, 100%);
+      max-height: 90vh;
+      overflow:auto;
+      border-radius: 20px;
+      background: rgba(17,24,38,.92);
+      border:1px solid rgba(255,255,255,.10);
+      box-shadow: var(--shadow);
+    }
+    .modalHead{
+      position:sticky; top:0;
+      background: rgba(17,24,38,.96);
+      border-bottom:1px solid rgba(255,255,255,.08);
+      padding:12px 14px;
+      display:flex; gap:10px; align-items:center; justify-content:space-between;
+    }
+    .modalTitle{display:flex; gap:10px; align-items:baseline; flex-wrap:wrap;}
+    .modalBody{padding:14px; display:grid; grid-template-columns: 280px 1fr; gap:14px;}
+    @media (max-width: 760px){ .modalBody{grid-template-columns: 1fr;} }
+    .bigImg{
+      width:100%; border-radius:16px; overflow:hidden;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+    }
+    .bigImg img{width:100%; height:auto; display:block}
+    .section{
+      padding:12px; border-radius:16px;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(15,23,34,.45);
+      margin-bottom:12px;
+    }
+    .label{color:rgba(124,196,255,.9); font-size:12px; letter-spacing:.3px; margin-bottom:6px;}
+    .text{white-space:pre-wrap; color:rgba(231,237,246,.9); line-height:1.5; font-size:14px;}
+
+    /* 洗牌/切牌動畫 Overlay */
+    .overlay{
+      position:fixed; inset:0;
+      display:none;
+      align-items:center; justify-content:center;
+      background: rgba(0,0,0,.68);
+      z-index:10000;
+      padding:18px;
+    }
+    .overlay.on{display:flex}
+    .shuffleBox{
+      width:min(520px, 100%);
+      border-radius: 20px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(17,24,38,.92);
+      box-shadow: var(--shadow);
+      padding:18px;
+    }
+    .shuffleTitle{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      margin-bottom:12px;
+    }
+    .shuffleTitle .t{font-weight:700}
+    .shuffleTitle .s{font-size:12.5px; color:rgba(159,176,197,.85)}
+    .stageText{margin-top:10px; color:rgba(231,237,246,.85); font-size:13px}
+    .stackStage{
+      height:180px; position:relative;
+      display:flex; align-items:center; justify-content:center;
+      border-radius: 16px;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(15,23,34,.45);
+      overflow:hidden;
+    }
+    .stack{
+      position:absolute;
+      width:110px; height:160px;
+      transform-style: preserve-3d;
+    }
+    .stack .layer{
+      position:absolute; inset:0;
+      border-radius: 16px;
+      border:1px solid rgba(255,255,255,.10);
+      background-size: cover;
+      background-position:center;
+      box-shadow: 0 10px 24px rgba(0,0,0,.28);
+      transform: translateZ(0);
+      opacity:.98;
+    }
+    .stackA{left:50%; top:50%; transform: translate(-50%,-50%)}
+    .stackB{left:50%; top:50%; transform: translate(-50%,-50%)}
+    /* 動畫：洗牌（疊牌抖動） */
+    .overlay.run .stackA{animation: stackWiggle 0.9s ease-in-out 0s 1 both;}
+    .overlay.run .stackB{animation: stackWiggle2 0.9s ease-in-out 0s 1 both;}
+    @keyframes stackWiggle{
+      0%{transform:translate(-50%,-50%) rotate(0deg)}
+      25%{transform:translate(-52%,-50%) rotate(-4deg)}
+      50%{transform:translate(-48%,-50%) rotate(4deg)}
+      75%{transform:translate(-51%,-50%) rotate(-2deg)}
+      100%{transform:translate(-50%,-50%) rotate(0deg)}
+    }
+    @keyframes stackWiggle2{
+      0%{transform:translate(-50%,-50%) rotate(0deg)}
+      30%{transform:translate(-49%,-52%) rotate(3deg)}
+      60%{transform:translate(-51%,-48%) rotate(-3deg)}
+      100%{transform:translate(-50%,-50%) rotate(0deg)}
+    }
+    /* 動畫：切牌（兩疊分開交換） */
+    .overlay.run .stackA.cut{animation: cutA 0.75s ease-in-out 0s 1 both;}
+    .overlay.run .stackB.cut{animation: cutB 0.75s ease-in-out 0s 1 both;}
+    @keyframes cutA{
+      0%{transform:translate(-50%,-50%)}
+      35%{transform:translate(-72%,-65%) rotate(-6deg)}
+      70%{transform:translate(-28%,-35%) rotate(6deg)}
+      100%{transform:translate(-50%,-50%) rotate(0deg)}
+    }
+    @keyframes cutB{
+      0%{transform:translate(-50%,-50%)}
+      35%{transform:translate(-28%,-35%) rotate(6deg)}
+      70%{transform:translate(-72%,-65%) rotate(-6deg)}
+      100%{transform:translate(-50%,-50%) rotate(0deg)}
+    }
+
+    /* 扇形攤牌 Overlay */
+    .fanOverlay{
+      position:fixed; inset:0;
+      display:none;
+      background: rgba(0,0,0,.62);
+      z-index:11000;
+    }
+    .fanOverlay.on{display:block}
+    .fanShell{
+      position:absolute; inset:0;
+      display:flex; flex-direction:column;
+    }
+    .fanTopbar{
+      padding:12px 12px;
+      display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+      background: rgba(17,24,38,.92);
+      border-bottom:1px solid rgba(255,255,255,.10);
+    }
+    .fanTopbar .left, .fanTopbar .right{
+      display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+    }
+    .fanTopbar .mid{
+      flex:1;
+      min-width: 200px;
+      display:flex; flex-direction:column; gap:3px;
+      align-items:center; justify-content:center;
+      text-align:center;
+    }
+    .fanTopbar .mid .m1{font-weight:700}
+    .fanTopbar .mid .m2{font-size:12.5px; color:rgba(159,176,197,.85)}
+    .fanArea{
+      position:relative;
+      flex:1;
+      overflow:hidden;
+      touch-action: manipulation;
+    }
+    .fanHint{
+      position:absolute; left:50%; bottom:14px;
+      transform: translateX(-50%);
+      background: rgba(17,24,38,.92);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: 999px;
+      padding:8px 12px;
+      color:rgba(231,237,246,.9);
+      font-size:12.8px;
+      display:flex; gap:10px; align-items:center;
+      box-shadow: var(--shadow);
+      max-width: 92vw;
+      white-space: nowrap;
+      overflow:hidden;
+      text-overflow: ellipsis;
+    }
+    .fanToast{
+      position:absolute; left:50%; top:14px;
+      transform: translateX(-50%);
+      background: rgba(124,196,255,.14);
+      border:1px solid rgba(124,196,255,.35);
+      border-radius: 999px;
+      padding:8px 12px;
+      color:rgba(231,237,246,.92);
+      font-size:12.8px;
+      display:none;
+      box-shadow: var(--shadow);
+    }
+    .fanToast.on{display:block}
+
+    /* 扇形卡牌（pointer 由容器接管，避免遮擋點不到） */
+    .fanSlot{
+      position:absolute;
+      left:0; top:0;
+      width:0; height:0;
+      pointer-events:none;
+      opacity:0;
+    }
+    .fanMove{
+      position:absolute;
+      left:0; top:0;
+      width:86px; height:129px;
+      transform: translate(-50%,-50%) translate(0px,0px);
+      transition: transform 650ms cubic-bezier(.2,.8,.2,1), opacity 650ms ease;
+      opacity:0;
+      will-change: transform, opacity;
+    }
+    /* 尺寸自適應 */
+    @media (max-width: 520px){
+      .fanMove{width:62px; height:93px;}
+    }
+    .fanRaise{
+      width:100%; height:100%;
+      transform: translateY(0) scale(1);
+      transition: transform 120ms ease;
+      will-change: transform;
+    }
+    .fanPose{
+      width:100%; height:100%;
+      transform: translate(0px,0px) rotate(0deg);
+      transition: transform 140ms ease;
+      transform-origin: 50% 70%;
+      will-change: transform;
+    }
+    .fanInner{
+      width:100%; height:100%;
+      position:relative;
+      transform-style: preserve-3d;
+      transition: transform 420ms cubic-bezier(.2,.9,.2,1);
+    }
+    .fanFace{
+      position:absolute; inset:0;
+      border-radius: 16px;
+      border:1px solid rgba(255,255,255,.12);
+      overflow:hidden;
+      backface-visibility: hidden;
+      background-size: cover;
+      background-position:center;
+      box-shadow: 0 10px 26px rgba(0,0,0,.32);
+    }
+    .faceBack{transform: rotateY(0deg)}
+    .faceFront{transform: rotateY(180deg)}
+    .fanSlot.revealed .fanInner{transform: rotateY(180deg)}
+    .fanSlot.hovered .fanRaise{transform: translateY(-16px) scale(1.05)}
+    .fanSlot.selected .fanRaise{transform: translateY(-26px) scale(1.06)}
+    .fanSlot.disabled{opacity:.45}
+    .fanBadge{
+      position:absolute;
+      right:-10px; top:-10px;
+      width:30px; height:30px;
+      border-radius: 999px;
+      background: rgba(124,196,255,.16);
+      border:1px solid rgba(124,196,255,.45);
+      display:none;
+      align-items:center; justify-content:center;
+      font-weight:800;
+      color:rgba(231,237,246,.95);
+      box-shadow: 0 10px 20px rgba(0,0,0,.25);
+    }
+    .fanSlot.selected .fanBadge{display:flex}
+
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>易經塔羅牌</h1>
+        <p class="sub">
+          筆記檔（可選）：<code>notes.csv</code>（欄位：<code>num,name_zh,lvl1,lvl2,lvl3</code>）<br>
+          圖片：<code>images/back.jpg</code>（牌背）及 <code>images/1.jpg</code> 至 <code>images/64.jpg</code>（正面）
+        </p>
+      </div>
+      <div class="row">
+        <label class="btn primary" for="csvFile" style="display:inline-flex; align-items:center; gap:10px;">
+          上傳 CSV
+        </label>
+        <input id="csvFile" type="file" accept=".csv,text/csv" style="display:none;" />
+        <button class="btn" id="btnLoadCache">載入快取</button>
+        <button class="btn danger" id="btnClearCache">清除快取</button>
+      </div>
+    </header>
+
+    <div class="panel status">
+      <div class="pill">
+        <span class="dot bad" id="dotConn"></span>
+        <span id="connText">未載入筆記（可上傳 CSV）</span>
+      </div>
+      <div class="pill">
+        <span class="muted">來源：</span> <span id="srcText" class="muted">—</span>
+      </div>
+      <div class="pill">
+        <span class="muted">更新時間：</span> <span id="timeText" class="muted">—</span>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab on" id="tabSearch">搜尋</div>
+      <div class="tab" id="tabDraw">抽牌</div>
+    </div>
+
+    <!-- 搜尋 -->
+    <section id="viewSearch">
+      <div class="panel controls">
+        <div class="row">
+          <div class="field">
+            <input id="q" type="text" placeholder="搜尋（卦名／內容）..." autocomplete="off" />
+          </div>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <label class="chip on" id="chip1"><input type="checkbox" checked id="inc1"> 層 1</label>
+            <label class="chip on" id="chip2"><input type="checkbox" checked id="inc2"> 層 2</label>
+            <label class="chip on" id="chip3"><input type="checkbox" checked id="inc3"> 層 3</label>
+          </div>
+        </div>
+
+        <div class="row" style="justify-content:space-between;">
+          <div class="row" style="gap:10px;">
+            <span class="chip" style="cursor:default;">
+              <span style="opacity:.85;">卦序</span>
+              <input id="minNum" type="text" inputmode="numeric" placeholder="最小" style="width:86px; padding:8px 10px; border-radius:10px; border:1px solid rgba(255,255,255,.10); background:rgba(15,23,34,.55); color:var(--text);" />
+              <span style="opacity:.6;">—</span>
+              <input id="maxNum" type="text" inputmode="numeric" placeholder="最大" style="width:86px; padding:8px 10px; border-radius:10px; border:1px solid rgba(255,255,255,.10); background:rgba(15,23,34,.55); color:var(--text);" />
+            </span>
+            <button class="btn" id="btnReset">重設篩選</button>
+          </div>
+          <div class="row" style="gap:10px;">
+            <span class="chip" style="cursor:default;"><span style="opacity:.85;">結果：</span> <span id="count">0</span></span>
+          </div>
+        </div>
+
+        <div class="muted" style="font-size:12.5px;">
+          預設會嘗試載入同一資料夾內的 <code>notes.csv</code>；若找不到／被瀏覽器阻擋，可用「上傳 CSV」。
+        </div>
+      </div>
+
+      <div id="grid" class="grid"></div>
+      <div id="empty" class="empty" style="display:none;">沒有符合結果。可以改用其他關鍵字，或放寬卦序範圍。</div>
+    </section>
+
+    <!-- 抽牌 -->
+    <section id="viewDraw" style="display:none;">
+      <div class="panel pickPanel">
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <div style="font-weight:700; margin-bottom:4px;">抽牌</div>
+            <div class="muted" style="font-size:12.5px;">
+              選擇牌陣 → 開始抽牌 → 洗牌／切牌 → 扇形攤牌（64 張）→ 點選指定張數
+            </div>
+          </div>
+          <div class="row">
+            <button class="btn primary" id="btnStartPick">開始抽牌</button>
+          </div>
+        </div>
+
+        <div class="countSelector" id="countSelector">
+          <div class="countOption on" data-count="1">
+            <div class="miniFan" aria-hidden="true">
+              <div class="miniCard" style="left:16px; top:0px;" id="mini1a"></div>
+            </div>
+            <div class="countText">
+              <div class="t">一張</div>
+              <div class="d">單卡指引／當下訊息</div>
+            </div>
+          </div>
+
+          <div class="countOption" data-count="2">
+            <div class="miniFan" aria-hidden="true">
+              <div class="miniCard" style="left:8px; top:2px; transform: rotate(-8deg);" id="mini2a"></div>
+              <div class="miniCard" style="left:26px; top:0px; transform: rotate(6deg);" id="mini2b"></div>
+            </div>
+            <div class="countText">
+              <div class="t">兩張</div>
+              <div class="d">你／對方、阻力／助力</div>
+            </div>
+          </div>
+
+          <div class="countOption" data-count="3">
+            <div class="miniFan" aria-hidden="true">
+              <div class="miniCard" style="left:4px; top:4px; transform: rotate(-10deg);" id="mini3a"></div>
+              <div class="miniCard" style="left:20px; top:0px; transform: rotate(0deg);" id="mini3b"></div>
+              <div class="miniCard" style="left:36px; top:6px; transform: rotate(10deg);" id="mini3c"></div>
+            </div>
+            <div class="countText">
+              <div class="t">三張</div>
+              <div class="d">過去／現在／走向</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="muted" style="font-size:12.5px;">
+          牌背：<code>images/back.jpg</code>。抽牌完成後會顯示結果，可點每張查看層 1/2/3 詳細。
+        </div>
+
+        <div class="drawResults" id="drawResults">
+          <div class="row" style="justify-content:space-between;">
+            <div style="font-weight:700;">抽牌結果</div>
+            <div class="row">
+              <button class="btn" id="btnDrawAgain">再抽一次</button>
+            </div>
+          </div>
+          <div class="resultRow" id="resultRow"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- 詳細 Modal -->
+  <div class="modal" id="modal">
+    <div class="modalBox">
+      <div class="modalHead">
+        <div class="modalTitle">
+          <span class="num" id="mNum">#</span>
+          <span class="name" id="mZh">—</span>
+        </div>
+        <button class="btn" id="btnClose">關閉</button>
+      </div>
+      <div class="modalBody">
+        <div>
+          <div class="bigImg"><img id="mImg" alt="card image"></div>
+          <div class="muted" style="font-size:12.5px; margin-top:10px;">
+            若未載入筆記，層級內容會顯示「—」。
+          </div>
+        </div>
+        <div>
+          <div class="section" id="sec1">
+            <div class="label">層 1（lvl1）</div>
+            <div class="text" id="m1"></div>
+          </div>
+          <div class="section" id="sec2">
+            <div class="label">層 2（lvl2）</div>
+            <div class="text" id="m2"></div>
+          </div>
+          <div class="section" id="sec3">
+            <div class="label">層 3（lvl3）</div>
+            <div class="text" id="m3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 洗牌/切牌 Overlay -->
+  <div class="overlay" id="shuffleOverlay" aria-hidden="true">
+    <div class="shuffleBox">
+      <div class="shuffleTitle">
+        <div class="t">抽牌準備</div>
+        <div class="s" id="shuffleStageSmall">—</div>
+      </div>
+      <div class="stackStage">
+        <div class="stack stackA" id="stackA"></div>
+        <div class="stack stackB" id="stackB"></div>
+      </div>
+      <div class="stageText" id="shuffleStageText">洗牌中…</div>
+    </div>
+  </div>
+
+  <!-- 扇形攤牌 Overlay -->
+  <div class="fanOverlay" id="fanOverlay" aria-hidden="true">
+    <div class="fanShell">
+      <div class="fanTopbar">
+        <div class="left">
+          <button class="btn" id="btnFanBack">返回</button>
+        </div>
+        <div class="mid">
+          <div class="m1" id="fanTitle">扇形攤牌</div>
+          <div class="m2" id="fanSub">請選 1 張（已選 0/1）</div>
+        </div>
+        <div class="right">
+          <button class="btn" id="btnFanReset">重新洗牌</button>
+          <button class="btn" id="btnFanClear">清除已選</button>
+          <button class="btn primary" id="btnFanDone" disabled>完成</button>
+        </div>
+      </div>
+
+      <div class="fanArea" id="fanArea">
+        <div class="fanToast" id="fanToast">已選滿，按「完成」查看結果</div>
+        <div class="fanHint" id="fanHint">提示：點選牌背來選牌；已選可再次點擊取消</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* =========================
+   基本設定
+========================= */
+const DEFAULT_CSV_URL = "notes.csv";
+const BACK_IMAGE = "images/back.jpg";
+const FRONT_IMAGE = (num) => `images/${num}.jpg`;
+
+const CACHE_KEY = "yijing_notes_cache_v3";
+const CACHE_TIME_KEY = "yijing_notes_cache_time_v3";
+
+const ORDER_BADGES = ["①","②","③"];
+
+let notesByNum = new Map(); // num -> {name_zh,lvl1,lvl2,lvl3}
+let notesLoaded = false;
+
+let activeTab = "search";
+
+/* 抽牌狀態 */
+let targetPickCount = 1;
+let currentDeck = [];
+let transforms = []; // per slot: {dx,dy,jx,jy,rot,centerX,centerY}
+let selectedIndices = []; // indices in 0..63 (position in spread)
+let hoveredIndex = -1;
+let fanOpen = false;
+
+/* 參考用 64 張列表 */
+const ALL_NUMS = Array.from({length:64}, (_,i)=>i+1);
+
+/* =========================
+   DOM helpers
+========================= */
+const $ = (id) => document.getElementById(id);
+
+function setConn(ok, text){
+  $("dotConn").className = "dot " + (ok ? "ok" : "bad");
+  $("connText").textContent = text;
+}
+function setSource(s){ $("srcText").textContent = s || "—"; }
+function setLastUpdate(ts){
+  $("timeText").textContent = ts ? new Date(ts).toLocaleString() : "—";
+}
+function parseIntOrNull(v){
+  const s = (v ?? "").toString().trim();
+  if(!s) return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
+}
+function escapeHTML(s){
+  return (s ?? "").toString()
+    .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;").replaceAll("'","&#039;");
+}
+function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+
+/* =========================
+   CSV 解析（無外部 library）
+   支援 quoted fields
+========================= */
+function parseCSV(text){
+  // normalize newlines
+  const s = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  const rows = [];
+  let row = [];
+  let cur = "";
+  let inQuotes = false;
+
+  for(let i=0;i<s.length;i++){
+    const ch = s[i];
+    if(inQuotes){
+      if(ch === '"'){
+        if(s[i+1] === '"'){ cur += '"'; i++; }
+        else inQuotes = false;
+      } else cur += ch;
+    } else {
+      if(ch === '"') inQuotes = true;
+      else if(ch === ","){ row.push(cur); cur=""; }
+      else if(ch === "\n"){
+        row.push(cur); cur="";
+        // skip empty trailing row
+        if(row.length === 1 && row[0] === "") { row=[]; continue; }
+        rows.push(row); row=[];
+      } else cur += ch;
+    }
+  }
+  // last cell
+  if(cur.length || row.length){
+    row.push(cur);
+    if(!(row.length === 1 && row[0] === "")) rows.push(row);
+  }
+  if(!rows.length) return { fields: [], data: [] };
+
+  const fields = rows[0].map(x => (x||"").trim());
+  const data = [];
+  for(let r=1;r<rows.length;r++){
+    const obj = {};
+    for(let c=0;c<fields.length;c++){
+      obj[fields[c]] = (rows[r][c] ?? "").toString();
+    }
+    data.push(obj);
+  }
+  return { fields, data };
+}
+
+function headersOK(fields){
+  const need = ["num","name_zh","lvl1","lvl2","lvl3"];
+  return need.every(h => fields.includes(h));
+}
+
+function writeCache(rawText){
+  localStorage.setItem(CACHE_KEY, rawText);
+  localStorage.setItem(CACHE_TIME_KEY, String(Date.now()));
+}
+function readCache(){
+  return localStorage.getItem(CACHE_KEY);
+}
+function cacheTime(){
+  const t = localStorage.getItem(CACHE_TIME_KEY);
+  return t ? Number(t) : null;
+}
+function clearCache(){
+  localStorage.removeItem(CACHE_KEY);
+  localStorage.removeItem(CACHE_TIME_KEY);
+}
+
+/* =========================
+   載入 notes（預設 notes.csv）
+========================= */
+async function tryLoadDefaultCSV(){
+  // 嘗試 fetch，同時容錯 file://
+  setConn(false, "嘗試載入 notes.csv…");
+  setSource("notes.csv");
+  setLastUpdate(null);
+
+  try{
+    const res = await fetch(DEFAULT_CSV_URL, { cache: "no-store" });
+    if(!res.ok){
+      // 找不到就保持空白（按你的要求）
+      notesLoaded = false;
+      notesByNum = new Map();
+      setConn(false, "找不到 notes.csv（可上傳 CSV）");
+      setSource("—");
+      setLastUpdate(null);
+      renderSearch();
+      return;
+    }
+    const text = await res.text();
+    const ok = loadNotesFromText(text, "notes.csv", true);
+    if(!ok){
+      notesLoaded = false;
+      notesByNum = new Map();
+      setConn(false, "notes.csv 欄位不符合（可上傳正確 CSV）");
+      setSource("—");
+      setLastUpdate(null);
+    }
+    renderSearch();
+  }catch(e){
+    // file:// 可能會 failed to fetch
+    notesLoaded = false;
+    notesByNum = new Map();
+    setConn(false, "無法自動載入 notes.csv（可上傳 CSV）");
+    setSource("—");
+    setLastUpdate(null);
+    renderSearch();
+  }
+}
+
+function loadNotesFromText(text, sourceLabel, shouldCache){
+  const parsed = parseCSV(text);
+  if(!headersOK(parsed.fields)) return false;
+
+  const map = new Map();
+  for(const r of parsed.data){
+    const num = Number((r.num ?? "").toString().trim());
+    if(!Number.isFinite(num) || num < 1 || num > 64) continue;
+    map.set(num, {
+      name_zh: (r.name_zh ?? "").toString().trim(),
+      lvl1: (r.lvl1 ?? "").toString().trim(),
+      lvl2: (r.lvl2 ?? "").toString().trim(),
+      lvl3: (r.lvl3 ?? "").toString().trim()
+    });
+  }
+
+  notesByNum = map;
+  notesLoaded = map.size > 0;
+
+  setConn(true, sourceLabel === "快取" ? "已載入筆記（快取）" : "已載入筆記");
+  setSource(sourceLabel);
+  setLastUpdate(Date.now());
+
+  if(shouldCache) writeCache(text);
+  return true;
+}
+
+/* =========================
+   搜尋 & 渲染
+========================= */
+function cardInfo(num){
+  const n = notesByNum.get(num);
+  return {
+    num,
+    name_zh: n?.name_zh || `第 ${num} 卦`,
+    lvl1: n?.lvl1 || "",
+    lvl2: n?.lvl2 || "",
+    lvl3: n?.lvl3 || ""
+  };
+}
+
+function safeSnippet(info){
+  const t = (info.lvl1 || info.lvl2 || info.lvl3 || "").trim();
+  if(!t) return "（未載入筆記或此卦未有內容）";
+  return t.length > 180 ? t.slice(0,180) + "…" : t;
+}
+
+function rowSearchText(info, opts){
+  const parts = [];
+  parts.push(String(info.num));
+  parts.push(info.name_zh);
+  if(opts.lvl1) parts.push(info.lvl1);
+  if(opts.lvl2) parts.push(info.lvl2);
+  if(opts.lvl3) parts.push(info.lvl3);
+  return parts.join(" ").toLowerCase();
+}
+
+function syncChips(){
+  [["inc1","chip1"],["inc2","chip2"],["inc3","chip3"]].forEach(([chk,chip])=>{
+    $(chip).classList.toggle("on", $(chk).checked);
+  });
+}
+
+function renderSearch(){
+  const q = $("q").value.trim().toLowerCase();
+  const minN = parseIntOrNull($("minNum").value);
+  const maxN = parseIntOrNull($("maxNum").value);
+
+  const opts = { lvl1: $("inc1").checked, lvl2: $("inc2").checked, lvl3: $("inc3").checked };
+
+  const filtered = ALL_NUMS.filter(num => {
+    if(minN !== null && num < minN) return false;
+    if(maxN !== null && num > maxN) return false;
+    if(!q) return true;
+    const info = cardInfo(num);
+    return rowSearchText(info, opts).includes(q);
+  });
+
+  $("count").textContent = String(filtered.length);
+
+  const grid = $("grid");
+  grid.innerHTML = "";
+  $("empty").style.display = filtered.length ? "none" : "block";
+
+  for(const num of filtered){
+    const info = cardInfo(num);
+    const el = document.createElement("div");
+    el.className = "card";
+    el.addEventListener("click", () => openDetail(num));
+
+    const thumb = document.createElement("div");
+    thumb.className = "thumb";
+    const img = document.createElement("img");
+    img.alt = `card ${num}`;
+    img.loading = "lazy";
+    img.src = FRONT_IMAGE(num);
+    img.onerror = () => { thumb.textContent = "無圖片"; };
+    thumb.appendChild(img);
+
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.innerHTML = `
+      <div class="top">
+        <span class="num">#${num}</span>
+        <span class="name">${escapeHTML(info.name_zh || "—")}</span>
+      </div>
+      <div class="snip">${escapeHTML(safeSnippet(info))}</div>
+    `;
+
+    el.appendChild(thumb);
+    el.appendChild(meta);
+    grid.appendChild(el);
+  }
+}
+
+/* =========================
+   詳細 Modal
+========================= */
+function openDetail(num){
+  const info = cardInfo(num);
+
+  $("mNum").textContent = `#${num}`;
+  $("mZh").textContent = info.name_zh || "—";
+  $("mImg").src = FRONT_IMAGE(num);
+
+  $("m1").textContent = info.lvl1 || "—";
+  $("m2").textContent = info.lvl2 || "—";
+  $("m3").textContent = info.lvl3 || "—";
+
+  $("sec1").style.display = info.lvl1 ? "block" : "block";
+  $("sec2").style.display = info.lvl2 ? "block" : "block";
+  $("sec3").style.display = info.lvl3 ? "block" : "block";
+
+  $("modal").classList.add("on");
+}
+function closeDetail(){
+  $("modal").classList.remove("on");
+}
+
+/* =========================
+   Tab
+========================= */
+function setTab(tab){
+  activeTab = tab;
+  $("tabSearch").classList.toggle("on", tab === "search");
+  $("tabDraw").classList.toggle("on", tab === "draw");
+  $("viewSearch").style.display = tab === "search" ? "block" : "none";
+  $("viewDraw").style.display = tab === "draw" ? "block" : "none";
+}
+
+/* =========================
+   抽牌：洗牌、切牌、攤牌、選牌
+========================= */
+function makeDeck(){
+  const deck = Array.from({length:64}, (_,i)=>i+1);
+  // Fisher-Yates
+  for(let i=deck.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  // cut
+  const k = Math.floor(Math.random()*50) + 7; // 7..56
+  return deck.slice(k).concat(deck.slice(0,k));
+}
+
+function randomSignedPow(power=1.8){
+  const sign = Math.random() < 0.5 ? -1 : 1;
+  return sign * Math.pow(Math.random(), power);
+}
+
+function deg2rad(d){ return d * Math.PI / 180; }
+
+function computeFanTransforms(){
+  const fanArea = $("fanArea");
+  const W = fanArea.clientWidth;
+  const H = fanArea.clientHeight;
+
+  // origin：攤牌視覺中心（牌疊）位置
+  const originX = W * 0.5;
+  const originY = H * 0.64;
+
+  // 扇心：在畫面下方外面少少
+  const cx = originX;
+  const cy = H * 1.18;
+
+  const m = Math.min(W, H);
+
+  const R_outer = 0.95 * m;
+  const R_inner = R_outer - 0.18 * m;
+
+  const outerMin = -70, outerMax = 70;
+  const innerMin = -60, innerMax = 60;
+
+  const isMobile = window.matchMedia("(max-width: 520px)").matches;
+
+  const rotJ_outer = isMobile ? 3 : 4;
+  const rotJ_inner = isMobile ? 2 : 3;
+
+  const tangAmp = isMobile ? 3.5 : 4.5;
+  const normAmp = isMobile ? 6 : 8;
+
+  const arr = [];
+
+  for(let i=0;i<64;i++){
+    const layer = i < 32 ? "outer" : "inner";
+    const idx = i % 32;
+    const t = idx / 31;
+
+    const baseTheta = layer === "outer"
+      ? (outerMin + (outerMax - outerMin) * t)
+      : (innerMin + (innerMax - innerMin) * t);
+
+    const rad = deg2rad(baseTheta);
+
+    const R = layer === "outer" ? R_outer : R_inner;
+
+    // 圓弧位置
+    let x = cx + R * Math.sin(rad);
+    let y = cy - R * Math.cos(rad);
+
+    // 抖動：沿弧線 tangent / normal
+    const tangent = { x: Math.cos(rad), y: Math.sin(rad) };
+    const normal  = { x: Math.sin(rad), y: -Math.cos(rad) };
+
+    const jt = randomSignedPow(1.7) * tangAmp;
+    const jn = randomSignedPow(1.7) * normAmp;
+
+    const jx = tangent.x * jt + normal.x * jn;
+    const jy = tangent.y * jt + normal.y * jn;
+
+    // 旋轉：跟角度 + 少少抖
+    const rotJ = (layer === "outer" ? rotJ_outer : rotJ_inner) * randomSignedPow(1.6);
+    const rot = baseTheta + rotJ;
+
+    // dx/dy：相對 origin（用 transform translate，方便動畫）
+    const dx = x - originX;
+    const dy = y - originY;
+
+    arr.push({
+      dx, dy,
+      jx, jy,
+      rot,
+      centerX: dx + jx,
+      centerY: dy + jy,
+      layer
+    });
+  }
+
+  return { originX, originY, arr };
+}
+
+function buildFanSlotsIfNeeded(){
+  const fanArea = $("fanArea");
+  if(fanArea.querySelector(".fanSlot")) return;
+
+  for(let i=0;i<64;i++){
+    const slot = document.createElement("div");
+    slot.className = "fanSlot";
+    slot.dataset.index = String(i);
+
+    const move = document.createElement("div");
+    move.className = "fanMove";
+
+    const raise = document.createElement("div");
+    raise.className = "fanRaise";
+
+    const pose = document.createElement("div");
+    pose.className = "fanPose";
+
+    const inner = document.createElement("div");
+    inner.className = "fanInner";
+
+    const back = document.createElement("div");
+    back.className = "fanFace faceBack";
+    back.style.backgroundImage = `url('${BACK_IMAGE}')`;
+
+    const front = document.createElement("div");
+    front.className = "fanFace faceFront";
+    // front image set on demand
+
+    const badge = document.createElement("div");
+    badge.className = "fanBadge";
+    badge.textContent = ""; // set later
+
+    inner.appendChild(back);
+    inner.appendChild(front);
+    pose.appendChild(inner);
+    raise.appendChild(pose);
+    raise.appendChild(badge);
+    move.appendChild(raise);
+    slot.appendChild(move);
+    fanArea.appendChild(slot);
+  }
+}
+
+function setFanUI(){
+  $("fanSub").textContent = `請選 ${targetPickCount} 張（已選 ${selectedIndices.length}/${targetPickCount}）`;
+  $("btnFanDone").disabled = selectedIndices.length !== targetPickCount;
+
+  if(selectedIndices.length === targetPickCount){
+    $("fanToast").classList.add("on");
+  } else {
+    $("fanToast").classList.remove("on");
+  }
+}
+
+function clearHover(){
+  if(hoveredIndex >= 0){
+    const slot = getSlot(hoveredIndex);
+    slot?.classList.remove("hovered");
+  }
+  hoveredIndex = -1;
+}
+
+function getSlot(i){
+  return $("fanArea").querySelector(`.fanSlot[data-index="${i}"]`);
+}
+
+function resetFanVisuals(){
+  const slots = $("fanArea").querySelectorAll(".fanSlot");
+  slots.forEach((slot) => {
+    slot.classList.remove("hovered","selected","disabled","revealed");
+    // reset pose
+    const pose = slot.querySelector(".fanPose");
+    if(pose) pose.style.transform = `translate(0px,0px) rotate(0deg)`;
+    // reset front image
+    const front = slot.querySelector(".faceFront");
+    if(front) front.style.backgroundImage = "";
+    // reset badge
+    const badge = slot.querySelector(".fanBadge");
+    if(badge) badge.textContent = "";
+    // reset move
+    const move = slot.querySelector(".fanMove");
+    if(move){
+      move.style.opacity = "0";
+      move.style.transform = `translate(-50%,-50%) translate(0px,0px)`;
+    }
+    slot.style.opacity = "0";
+    slot.style.left = "0px";
+    slot.style.top = "0px";
+  });
+}
+
+function layoutFan(){
+  const fanArea = $("fanArea");
+  const { originX, originY, arr } = computeFanTransforms();
+  transforms = arr;
+
+  const slots = fanArea.querySelectorAll(".fanSlot");
+  slots.forEach((slot, i) => {
+    slot.style.left = `${originX}px`;
+    slot.style.top  = `${originY}px`;
+    slot.style.opacity = "1";
+
+    const move = slot.querySelector(".fanMove");
+    const pose = slot.querySelector(".fanPose");
+
+    // set pose base (rotate + jitter)
+    pose.style.transform = `translate(${arr[i].jx.toFixed(2)}px, ${arr[i].jy.toFixed(2)}px) rotate(${arr[i].rot.toFixed(2)}deg)`;
+
+    // entrance: start at 0,0 then animate to dx,dy
+    move.style.opacity = "0";
+    move.style.transform = `translate(-50%,-50%) translate(0px,0px)`;
+  });
+
+  // trigger transition next frame
+  requestAnimationFrame(() => {
+    slots.forEach((slot, i) => {
+      const move = slot.querySelector(".fanMove");
+      // stagger: outer then inner
+      const layer = transforms[i].layer;
+      const idx = i % 32;
+      const delay = (layer === "outer" ? 0 : 120) + idx * 10; // ms
+      move.style.transitionDelay = `${delay}ms`;
+      move.style.opacity = "1";
+      move.style.transform = `translate(-50%,-50%) translate(${transforms[i].dx.toFixed(2)}px, ${transforms[i].dy.toFixed(2)}px)`;
+    });
+  });
+}
+
+function enableFanContainerPicking(){
+  const fanArea = $("fanArea");
+
+  // container 捕捉 click/hover，避免卡牌重疊導致點不到
+  fanArea.onpointermove = (e) => {
+    if(!fanOpen) return;
+    const rect = fanArea.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+
+    const { originX, originY } = getCurrentOrigin();
+    const x = px - originX;
+    const y = py - originY;
+
+    const idx = findNearestIndex(x,y);
+    if(idx !== hoveredIndex){
+      if(hoveredIndex >= 0) getSlot(hoveredIndex)?.classList.remove("hovered");
+      hoveredIndex = idx;
+      if(hoveredIndex >= 0){
+        getSlot(hoveredIndex)?.classList.add("hovered");
+      }
+    }
+  };
+
+  fanArea.onpointerleave = () => {
+    clearHover();
+  };
+
+  fanArea.onclick = (e) => {
+    if(!fanOpen) return;
+    const rect = fanArea.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+
+    const { originX, originY } = getCurrentOrigin();
+    const x = px - originX;
+    const y = py - originY;
+
+    const idx = findNearestIndex(x,y);
+    if(idx >= 0) toggleSelect(idx);
+  };
+}
+
+function getCurrentOrigin(){
+  // 所有 slot left/top 同一個 origin
+  const slot0 = getSlot(0);
+  const originX = slot0 ? parseFloat(slot0.style.left || "0") : 0;
+  const originY = slot0 ? parseFloat(slot0.style.top || "0") : 0;
+  return { originX, originY };
+}
+
+function findNearestIndex(x, y){
+  // x,y 相對 origin 的座標
+  if(!transforms?.length) return -1;
+
+  // 如果已滿額，只允許找已選（方便取消），否則可找全部
+  const restrictToSelected = selectedIndices.length === targetPickCount;
+
+  let best = -1;
+  let bestD = Infinity;
+
+  for(let i=0;i<64;i++){
+    if(restrictToSelected && !selectedIndices.includes(i)) continue;
+
+    const cx = transforms[i].centerX;
+    const cy = transforms[i].centerY;
+
+    const dx = x - cx;
+    const dy = y - cy;
+    const d = dx*dx + dy*dy;
+
+    if(d < bestD){
+      bestD = d;
+      best = i;
+    }
+  }
+  return best;
+}
+
+function setDisabledState(){
+  const full = selectedIndices.length === targetPickCount;
+  for(let i=0;i<64;i++){
+    const slot = getSlot(i);
+    if(!slot) continue;
+    const isSel = selectedIndices.includes(i);
+    slot.classList.toggle("disabled", full && !isSel);
+  }
+}
+
+function setPoseSelected(i, selected){
+  const slot = getSlot(i);
+  if(!slot) return;
+  const pose = slot.querySelector(".fanPose");
+  const base = transforms[i];
+
+  if(selected){
+    // 「收一收亂度」：抖動/旋轉縮小，令已選更清楚
+    pose.style.transform = `translate(${(base.jx*0.35).toFixed(2)}px, ${(base.jy*0.35).toFixed(2)}px) rotate(${(base.rot*0.35).toFixed(2)}deg)`;
+  } else {
+    pose.style.transform = `translate(${base.jx.toFixed(2)}px, ${base.jy.toFixed(2)}px) rotate(${base.rot.toFixed(2)}deg)`;
+  }
+}
+
+function revealCard(i, reveal){
+  const slot = getSlot(i);
+  if(!slot) return;
+  const front = slot.querySelector(".faceFront");
+  if(!front) return;
+
+  if(reveal){
+    const num = currentDeck[i];
+    front.style.backgroundImage = `url('${FRONT_IMAGE(num)}')`;
+    slot.classList.add("revealed");
+  } else {
+    slot.classList.remove("revealed");
+    // 清空 front 以減少無用載入（也可保留）
+    front.style.backgroundImage = "";
+  }
+}
+
+function updateBadges(){
+  // 依選牌順序更新 ①②③
+  for(let i=0;i<64;i++){
+    const slot = getSlot(i);
+    if(!slot) continue;
+    const badge = slot.querySelector(".fanBadge");
+    if(!badge) continue;
+    const order = selectedIndices.indexOf(i);
+    badge.textContent = order >= 0 ? ORDER_BADGES[order] : "";
+  }
+}
+
+function toggleSelect(i){
+  const slot = getSlot(i);
+  if(!slot) return;
+
+  const already = selectedIndices.includes(i);
+
+  if(already){
+    // deselect
+    selectedIndices = selectedIndices.filter(x => x !== i);
+    slot.classList.remove("selected");
+    setPoseSelected(i, false);
+    revealCard(i, false);
+    updateBadges();
+    setDisabledState();
+    setFanUI();
+    return;
+  }
+
+  // not selected
+  if(selectedIndices.length >= targetPickCount){
+    // 已滿：不新增（可提示）
+    return;
+  }
+
+  selectedIndices.push(i);
+  slot.classList.add("selected");
+  setPoseSelected(i, true);
+  revealCard(i, true);
+  updateBadges();
+
+  setDisabledState();
+  setFanUI();
+
+  if(selectedIndices.length === targetPickCount){
+    // 小提示
+    $("fanToast").classList.add("on");
+  }
+}
+
+function clearSelection(){
+  selectedIndices.forEach(i => {
+    const slot = getSlot(i);
+    slot?.classList.remove("selected");
+    setPoseSelected(i, false);
+    revealCard(i, false);
+  });
+  selectedIndices = [];
+  updateBadges();
+  setDisabledState();
+  setFanUI();
+}
+
+function openFanOverlay(){
+  fanOpen = true;
+  $("fanOverlay").classList.add("on");
+  $("fanHint").textContent = "提示：點選牌背來選牌；已選可再次點擊取消";
+  $("fanToast").classList.remove("on");
+
+  buildFanSlotsIfNeeded();
+  resetFanVisuals();
+
+  // 建立 deck
+  currentDeck = makeDeck();
+  selectedIndices = [];
+  hoveredIndex = -1;
+  setFanUI();
+
+  // layout
+  layoutFan();
+  setDisabledState();
+
+  enableFanContainerPicking();
+
+  // 重新計算（resize）
+  window.addEventListener("resize", onFanResize);
+}
+
+function closeFanOverlay(){
+  fanOpen = false;
+  $("fanOverlay").classList.remove("on");
+  clearHover();
+  window.removeEventListener("resize", onFanResize);
+}
+
+function onFanResize(){
+  if(!fanOpen) return;
+  // 重新 layout，保持 deck/選牌狀態
+  layoutFan();
+  // 重新套回 selected pose + revealed
+  selectedIndices.forEach(i => {
+    getSlot(i)?.classList.add("selected","revealed");
+    setPoseSelected(i, true);
+    revealCard(i, true);
+  });
+  updateBadges();
+  setDisabledState();
+  setFanUI();
+}
+
+/* =========================
+   洗牌/切牌動畫流程
+========================= */
+function buildShuffleStacks(){
+  const makeStackLayers = (el, n=9) => {
+    el.innerHTML = "";
+    for(let i=0;i<n;i++){
+      const layer = document.createElement("div");
+      layer.className = "layer";
+      layer.style.backgroundImage = `url('${BACK_IMAGE}')`;
+      layer.style.transform = `translate(${(i*0.6).toFixed(2)}px, ${(-i*0.8).toFixed(2)}px) rotate(${(randomSignedPow(1.8)*1.4).toFixed(2)}deg)`;
+      layer.style.opacity = String(0.98 - i*0.02);
+      el.appendChild(layer);
+    }
+  };
+  makeStackLayers($("stackA"), 10);
+  makeStackLayers($("stackB"), 10);
+}
+
+function runShuffleAnimation(){
+  return new Promise((resolve) => {
+    const ov = $("shuffleOverlay");
+    ov.classList.add("on");
+    ov.classList.remove("run");
+    $("shuffleStageSmall").textContent = "";
+    $("shuffleStageText").textContent = "洗牌中…";
+
+    buildShuffleStacks();
+
+    // 觸發洗牌 keyframes
+    requestAnimationFrame(() => {
+      ov.classList.add("run");
+    });
+
+    // 切牌：0.95s 後
+    setTimeout(() => {
+      $("shuffleStageText").textContent = "切牌中…";
+      $("shuffleStageSmall").textContent = "切牌";
+      $("stackA").classList.add("cut");
+      $("stackB").classList.add("cut");
+    }, 950);
+
+    // 結束：1.75s
+    setTimeout(() => {
+      ov.classList.remove("run");
+      ov.classList.remove("on");
+      $("stackA").classList.remove("cut");
+      $("stackB").classList.remove("cut");
+      resolve();
+    }, 1750);
+  });
+}
+
+/* =========================
+   抽牌結果顯示
+========================= */
+function commitDrawResults(){
+  // 將 selectedIndices 轉成實際 num
+  const picked = selectedIndices.map((idx, order) => ({
+    idx,
+    order,
+    num: currentDeck[idx]
+  }));
+
+  // 關閉 overlay
+  closeFanOverlay();
+
+  // 顯示結果 panel
+  const row = $("resultRow");
+  row.innerHTML = "";
+
+  for(const p of picked){
+    const info = cardInfo(p.num);
+    const item = document.createElement("div");
+    item.className = "resultCard";
+    item.addEventListener("click", () => openDetail(p.num));
+
+    item.innerHTML = `
+      <div class="resultImg"><img src="${FRONT_IMAGE(p.num)}" alt="card ${p.num}" loading="lazy"></div>
+      <div class="resultMeta">
+        <div style="display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;">
+          <span class="badgeOrder">${ORDER_BADGES[p.order]}</span>
+          <span class="num">#${p.num}</span>
+          <span class="name">${escapeHTML(info.name_zh || "")}</span>
+        </div>
+        <div class="snip">${escapeHTML(info.lvl1 ? info.lvl1 : "（未載入筆記或此卦未有內容）")}</div>
+      </div>
+    `;
+    row.appendChild(item);
+  }
+
+  $("drawResults").classList.add("on");
+  // scroll to results
+  $("drawResults").scrollIntoView({ behavior:"smooth", block:"start" });
+}
+
+/* =========================
+   UI wiring
+========================= */
+function initMiniBacks(){
+  // mini icons 用 back.jpg
+  const ids = ["mini1a","mini2a","mini2b","mini3a","mini3b","mini3c"];
+  for(const id of ids){
+    const el = $(id);
+    if(el) el.style.backgroundImage = `url('${BACK_IMAGE}')`;
+  }
+}
+
+function setPickCount(n){
+  targetPickCount = n;
+  const opts = document.querySelectorAll(".countOption");
+  opts.forEach(o => o.classList.toggle("on", Number(o.dataset.count) === n));
+}
+
+function startPick(){
+  $("drawResults").classList.remove("on");
+  $("resultRow").innerHTML = "";
+
+  // 洗牌/切牌動畫 -> 開扇形
+  runShuffleAnimation().then(() => {
+    openFanOverlay();
+    setFanUI();
+  });
+}
+
+function loadFromCSVFile(file){
+  if(!file) return;
+  file.text().then(text => {
+    const ok = loadNotesFromText(text, "CSV 上傳", true);
+    if(!ok){
+      setConn(false, "CSV 欄位不符合（需要：num,name_zh,lvl1,lvl2,lvl3）");
+      setSource("—");
+      setLastUpdate(null);
+      notesLoaded = false;
+      notesByNum = new Map();
+    }
+    renderSearch();
+  });
+}
+
+/* =========================
+   Events
+========================= */
+$("tabSearch").addEventListener("click", () => setTab("search"));
+$("tabDraw").addEventListener("click", () => setTab("draw"));
+
+$("csvFile").addEventListener("change", (e) => loadFromCSVFile(e.target.files?.[0]));
+
+$("btnLoadCache").addEventListener("click", () => {
+  const raw = readCache();
+  if(raw){
+    const ok = loadNotesFromText(raw, "快取", false);
+    if(ok){
+      setLastUpdate(cacheTime());
+    } else {
+      setConn(false, "快取格式不正確（請上傳 CSV）");
+      setSource("—");
+      setLastUpdate(null);
+      notesLoaded = false;
+      notesByNum = new Map();
+    }
+  } else {
+    setConn(false, "沒有快取（可上傳 CSV）");
+    setSource("—");
+    setLastUpdate(null);
+    notesLoaded = false;
+    notesByNum = new Map();
+  }
+  renderSearch();
+});
+
+$("btnClearCache").addEventListener("click", () => {
+  clearCache();
+  setConn(false, "已清除快取（可上傳 CSV）");
+  setSource("—");
+  setLastUpdate(null);
+});
+
+$("btnReset").addEventListener("click", () => {
+  $("q").value = "";
+  $("minNum").value = "";
+  $("maxNum").value = "";
+  $("inc1").checked = true;
+  $("inc2").checked = true;
+  $("inc3").checked = true;
+  syncChips();
+  renderSearch();
+});
+
+$("q").addEventListener("input", renderSearch);
+$("minNum").addEventListener("input", renderSearch);
+$("maxNum").addEventListener("input", renderSearch);
+["inc1","inc2","inc3"].forEach(id => {
+  $(id).addEventListener("change", () => { syncChips(); renderSearch(); });
+});
+
+$("btnClose").addEventListener("click", closeDetail);
+$("modal").addEventListener("click", (e) => { if(e.target === $("modal")) closeDetail(); });
+document.addEventListener("keydown", (e) => {
+  if(e.key === "Escape"){
+    if($("modal").classList.contains("on")) closeDetail();
+    if($("fanOverlay").classList.contains("on")) closeFanOverlay();
+  }
+});
+
+/* 抽牌：選擇張數 */
+$("countSelector").addEventListener("click", (e) => {
+  const opt = e.target.closest(".countOption");
+  if(!opt) return;
+  setPickCount(Number(opt.dataset.count));
+});
+
+/* 抽牌：開始 */
+$("btnStartPick").addEventListener("click", startPick);
+$("btnDrawAgain").addEventListener("click", startPick);
+
+/* 扇形 overlay buttons */
+$("btnFanBack").addEventListener("click", () => closeFanOverlay());
+$("btnFanReset").addEventListener("click", () => {
+  // 重新洗牌：保留 targetCount
+  currentDeck = makeDeck();
+  clearSelection();
+  layoutFan();
+  setDisabledState();
+  setFanUI();
+});
+$("btnFanClear").addEventListener("click", () => {
+  clearSelection();
+});
+$("btnFanDone").addEventListener("click", () => {
+  if(selectedIndices.length === targetPickCount){
+    commitDrawResults();
+  }
+});
+
+/* =========================
+   Init
+========================= */
+syncChips();
+setPickCount(1);
+initMiniBacks();
+renderSearch();
+tryLoadDefaultCSV();
+</script>
+</body>
+</html>
